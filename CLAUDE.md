@@ -24,6 +24,17 @@ OPENAI_API_KEY=your-openai-api-key-here
 ANTHROPIC_API_KEY=your-anthropic-api-key-here
 GOOGLE_API_KEY=your-google-api-key-here
 GROQ_API_KEY=your-groq-api-key-here
+
+# Azure OpenAI (optional)
+AZURE_OPENAI_API_KEY=your-azure-openai-api-key-here
+AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com/
+AZURE_OPENAI_API_VERSION=2024-02-01
+
+# AWS Bedrock (optional)
+AWS_ACCESS_KEY_ID=your-aws-access-key-id-here
+AWS_SECRET_ACCESS_KEY=your-aws-secret-access-key-here
+AWS_DEFAULT_REGION=us-east-1
+AWS_BEDROCK_BEARER_TOKEN=your-aws-bedrock-bearer-token-here  # Alternative to access key/secret
 ```
 
 ### Testing
@@ -119,8 +130,8 @@ This is a **configuration-driven single agent system** using ReAct pattern agent
 **Configuration-First Design**: Agent behavior (LLM, prompts, tools, memory) defined in YAML. Uses LangGraph's optimized `create_react_agent()` for reasoning loops.
 
 **Component Initialization Flow**:
-1. `ConfigurableAgent` loads YAML → validates with Pydantic models  
-2. `_setup_llm()` → creates LLM instance (OpenAI/Anthropic/Google/Groq)
+1. `ConfigurableAgent` loads YAML → validates with Pydantic models
+2. `_setup_llm()` → creates LLM instance (OpenAI/Anthropic/Google/Groq/Azure OpenAI/AWS Bedrock)
 3. `_setup_tools()` → registers built-in and custom tools via `ToolRegistry`
 4. `_setup_memory()` → initializes `MemoryManager` with LangMem if enabled
 5. `_setup_graph()` → uses `create_react_agent()` with LLM and tools
@@ -176,6 +187,103 @@ tools: {built_in list, custom definitions}
 memory: {semantic/episodic/procedural config}
 react: {max_iterations, recursion_limit}
 ```
+
+## LLM Provider Configuration
+
+The system supports multiple LLM providers with specific configuration patterns:
+
+### Supported Providers
+- **OpenAI**: Standard OpenAI API
+- **Anthropic**: Claude models
+- **Google**: Gemini models (GenAI and Vertex AI)
+- **Groq**: Fast inference for Llama models
+- **Azure OpenAI**: Microsoft Azure OpenAI Service
+- **AWS Bedrock**: Amazon Bedrock foundation models
+
+### Provider-Specific Configuration
+
+#### Azure OpenAI Configuration
+```yaml
+llm:
+  provider: "azure_openai"
+  model: "gpt-4"  # Your deployment name
+  temperature: 0.7
+  max_tokens: 2000
+  api_key_env: "AZURE_OPENAI_API_KEY"
+  azure_endpoint: "https://your-resource.openai.azure.com/"
+  azure_api_version: "2024-02-01"
+  azure_deployment_name: "gpt-4"  # Optional, defaults to model
+```
+
+Required environment variables:
+```bash
+AZURE_OPENAI_API_KEY=your-azure-api-key
+AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com/
+AZURE_OPENAI_API_VERSION=2024-02-01
+```
+
+#### AWS Bedrock Configuration
+```yaml
+llm:
+  provider: "bedrock"
+  model: "anthropic.claude-3-5-sonnet-20241022-v2:0"
+  temperature: 0.7
+  max_tokens: 4000
+  api_key_env: "AWS_BEDROCK_BEARER_TOKEN"  # Optional
+  aws_region: "us-east-1"
+  aws_access_key_id_env: "AWS_ACCESS_KEY_ID"  # Optional
+  aws_secret_access_key_env: "AWS_SECRET_ACCESS_KEY"  # Optional
+```
+
+Required environment variables (choose one authentication method):
+```bash
+# Method 1: AWS Access Keys
+AWS_ACCESS_KEY_ID=your-aws-access-key
+AWS_SECRET_ACCESS_KEY=your-aws-secret-key
+AWS_DEFAULT_REGION=us-east-1
+
+# Method 2: Bearer Token (alternative)
+AWS_BEDROCK_BEARER_TOKEN=your-bearer-token
+AWS_DEFAULT_REGION=us-east-1
+
+# Method 3: IAM Roles (for EC2/Lambda deployment)
+# No additional environment variables needed
+AWS_DEFAULT_REGION=us-east-1
+```
+
+### Setup Instructions
+
+#### Azure OpenAI Setup
+1. Create an Azure OpenAI resource in the Azure Portal
+2. Deploy a model (e.g., GPT-4) in Azure OpenAI Studio
+3. Get your API key and endpoint from the resource page
+4. Set the environment variables in your `.env` file
+5. Use the deployment name as the `model` parameter
+
+#### AWS Bedrock Setup
+1. Enable Amazon Bedrock in your AWS account
+2. Request access to the foundation models you want to use
+3. Configure AWS credentials using one of these methods:
+   - AWS Access Keys (for development)
+   - IAM Roles (for production deployment)
+   - Bearer tokens (for specific use cases)
+4. Set the appropriate environment variables
+5. Use the full model ARN as the `model` parameter
+
+### Available Models
+
+#### Azure OpenAI Models
+- `gpt-4`, `gpt-4-32k`
+- `gpt-4o`, `gpt-4o-mini`
+- `gpt-3.5-turbo`, `gpt-3.5-turbo-16k`
+
+#### AWS Bedrock Models
+- **Anthropic**: `anthropic.claude-3-5-sonnet-20241022-v2:0`, `anthropic.claude-3-haiku-20240307-v1:0`
+- **Amazon**: `amazon.titan-text-express-v1`, `amazon.titan-text-lite-v1`
+- **Cohere**: `cohere.command-text-v14`, `cohere.command-light-text-v14`
+- **Meta**: `meta.llama2-70b-chat-v1`, `meta.llama2-13b-chat-v1`
+
+Note: Model availability varies by AWS region. Check the Bedrock console for available models in your region.
 
 
 **Logging Configuration**:

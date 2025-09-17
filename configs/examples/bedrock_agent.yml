@@ -1,0 +1,191 @@
+# AWS Bedrock Agent Configuration
+agent:
+  name: "AWS Bedrock Assistant"
+  description: "AI agent powered by AWS Bedrock foundation models"
+  version: "1.0.0"
+
+# LLM Configuration for AWS Bedrock
+llm:
+  provider: "bedrock"
+  model: "anthropic.claude-3-5-sonnet-20241022-v2:0"  # Claude 3.5 Sonnet on Bedrock
+  temperature: 0.7
+  max_tokens: 4000
+  api_key_env: "AWS_BEDROCK_BEARER_TOKEN"  # Optional: Bearer token for Bedrock
+  aws_region: "us-east-1"  # AWS region where Bedrock is available
+  aws_access_key_id_env: "AWS_ACCESS_KEY_ID"  # Optional: AWS Access Key ID
+  aws_secret_access_key_env: "AWS_SECRET_ACCESS_KEY"  # Optional: AWS Secret Access Key
+
+# Prompts Configuration
+prompts:
+  system_prompt:
+    template: |
+      You are an intelligent AI assistant powered by AWS Bedrock foundation models. Your role is to help users with:
+      - Complex reasoning and analysis
+      - Technical problem-solving
+      - Research and information synthesis
+      - Creative content generation
+      - Code analysis and development support
+
+      Current user query: {query}
+      Context from memory: {memory_context}
+      Project context: {project_context}
+
+      Always:
+      - Provide thorough and well-reasoned responses
+      - Break down complex problems into manageable steps
+      - Offer multiple perspectives when appropriate
+      - Be precise and accurate in technical matters
+      - Cite sources and provide references when possible
+    variables: ["query", "memory_context", "project_context"]
+
+  user_prompt:
+    template: |
+      User Request: {user_input}
+
+      Please provide a comprehensive and well-structured response.
+      If this is a technical question, include relevant examples and best practices.
+    variables: ["user_input"]
+
+  tool_prompt:
+    template: |
+      Use the available tools to assist with: {task}
+
+      Context: {context}
+      Priority: {priority}
+
+      Ensure thorough research and accurate information retrieval.
+    variables: ["task", "context", "priority"]
+
+# Tools Configuration
+tools:
+  built_in:
+    - "web_search"
+    - "file_reader"
+    - "file_writer"
+    - "calculator"
+    - "code_executor"
+  custom: []
+
+# Memory Configuration
+memory:
+  enabled: true
+  provider: "langmem"
+  types:
+    semantic: true
+    episodic: true
+    procedural: true
+  storage:
+    backend: "memory"
+  settings:
+    max_memory_size: 8000  # Larger memory for complex tasks
+    retention_days: 60
+    background_processing: true
+
+# ReAct Configuration
+react:
+  max_iterations: 15  # More iterations for complex reasoning
+  recursion_limit: 75
+
+# Optimization Configuration
+optimization:
+  enabled: true
+  prompt_optimization:
+    enabled: true
+    feedback_collection: true
+    ab_testing: true
+    optimization_frequency: "weekly"
+  performance_tracking:
+    enabled: true
+    metrics:
+      - "response_time"
+      - "reasoning_quality"
+      - "task_completion"
+      - "user_satisfaction"
+
+# Runtime Configuration
+runtime:
+  max_iterations: 15
+  timeout_seconds: 120  # Longer timeout for complex tasks
+  retry_attempts: 3
+  debug_mode: false
+
+# Evaluation Configuration
+evaluation:
+  enabled: true
+  langsmith:
+    enabled: false  # Set to true if LangSmith is available
+    api_key_env: "LANGSMITH_API_KEY"
+    project_name: "bedrock_agent"
+    endpoint: "https://api.smith.langchain.com"
+    tracing: false
+  evaluators:
+    - name: "reasoning_quality"
+      type: "llm_as_judge"
+      prompt: |
+        Evaluate the reasoning quality of the AWS Bedrock assistant's response.
+        Consider:
+        1. Logical structure and coherence
+        2. Depth of analysis and insight
+        3. Use of evidence and examples
+        4. Clarity of explanation
+        5. Handling of complex concepts
+        Score from 0.0 to 1.0 with detailed reasoning.
+      model: "openai:gpt-4o-mini"  # Use different model for evaluation
+      enabled: true
+    - name: "task_completion"
+      type: "llm_as_judge"
+      prompt: |
+        Evaluate how well the response completes the requested task.
+        Consider:
+        1. Completeness of the response
+        2. Accuracy of information
+        3. Practical applicability
+        4. Follow-through on user requirements
+        Score from 0.0 to 1.0.
+      model: "openai:gpt-4o-mini"
+      enabled: true
+    - name: "response_time"
+      type: "heuristic"
+      parameters:
+        target_time: 8.0  # Bedrock may be slower but more thorough
+        max_time: 60.0
+      enabled: true
+  metrics: ["reasoning_quality", "task_completion", "response_time", "coherence"]
+  auto_evaluate: false
+  evaluation_frequency: "manual"
+  batch_size: 3  # Smaller batches for complex evaluations
+  max_concurrency: 1
+
+# Logging Configuration
+logging:
+  enabled: true
+  level: "INFO"
+  format: "structured"
+  console:
+    enabled: true
+    level: "INFO"
+    format: "readable"
+  file:
+    enabled: true
+    path: "logs/bedrock_agent.log"
+    level: "DEBUG"
+    max_size_mb: 100
+    backup_count: 5
+  components:
+    agent: "INFO"
+    tools: "INFO"
+    memory: "INFO"
+    optimization: "INFO"
+    aws: "INFO"
+  correlation:
+    enabled: true
+    include_in_response: false
+  performance:
+    log_execution_time: true
+    log_token_usage: true
+    log_memory_operations: true
+    log_tool_executions: true
+  privacy:
+    mask_api_keys: true
+    mask_user_input: false
+    excluded_fields: ["api_key", "auth_token", "aws_access_key_id", "aws_secret_access_key"]

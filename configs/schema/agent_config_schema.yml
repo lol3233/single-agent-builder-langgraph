@@ -6,12 +6,22 @@ agent:
 
 # LLM Configuration
 llm:
-  provider: string  # openai, anthropic, gemini, groq, etc.
+  provider: string  # openai, anthropic, gemini, groq, azure_openai, bedrock, etc.
   model: string     # gpt-4.1-mini, claude-3-5-sonnet-20241022, gemini-1.5-flash, meta-llama/llama-4-scout-17b-16e-instruct, etc.
   temperature: float
   max_tokens: integer
   api_key_env: string  # Environment variable name for API key
   base_url: string     # Optional base URL for custom endpoints
+
+  # Azure OpenAI specific fields (required when provider is "azure_openai")
+  azure_endpoint: string        # Azure OpenAI endpoint URL
+  azure_api_version: string     # Azure API version (e.g., "2024-02-01")
+  azure_deployment_name: string # Azure deployment name (optional, defaults to model)
+
+  # AWS Bedrock specific fields (required when provider is "bedrock")
+  aws_region: string                   # AWS region (e.g., "us-east-1")
+  aws_access_key_id_env: string       # Environment variable for AWS access key (optional)
+  aws_secret_access_key_env: string   # Environment variable for AWS secret key (optional)
 
 # Prompts Configuration
 prompts:

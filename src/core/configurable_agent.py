@@ -127,24 +127,37 @@ class ConfigurableAgent:
             }
         )
         
-        # Get API key from environment
-        api_key = os.getenv(llm_config.api_key_env)
-        if not api_key:
-            logger.error(
-                "API key not found",
-                extra={
-                    "api_key_env": llm_config.api_key_env,
-                    "provider": llm_config.provider
-                }
-            )
-            raise ValueError(f"API key not found in environment variable: {llm_config.api_key_env}")
-        
         # Determine provider target for init_chat_model with smarter Google handling
         requested_provider = llm_config.provider.lower()
+
+        # Get API key from environment (not needed for Bedrock if using default credentials)
+        api_key = None
+        if requested_provider != "bedrock":
+            api_key = os.getenv(llm_config.api_key_env)
+            if not api_key:
+                logger.error(
+                    "API key not found",
+                    extra={
+                        "api_key_env": llm_config.api_key_env,
+                        "provider": llm_config.provider
+                    }
+                )
+                raise ValueError(f"API key not found in environment variable: {llm_config.api_key_env}")
+        else:
+            # For Bedrock, API key might not be required if using IAM roles or default credentials
+            if llm_config.api_key_env:
+                api_key = os.getenv(llm_config.api_key_env)
+                if api_key:
+                    logger.info("Using explicit bearer token for AWS Bedrock")
+                else:
+                    logger.info("No bearer token provided for AWS Bedrock, will use default AWS credentials")
+
         provider_mapping = {
             "openai": "openai",
             "anthropic": "anthropic",
             "groq": "groq",
+            "azure_openai": "azure_openai",
+            "bedrock": "bedrock",
         }
 
         provider = provider_mapping.get(requested_provider)
@@ -173,7 +186,7 @@ class ConfigurableAgent:
         }
 
         # Only pass api_key for providers that accept it directly
-        if provider not in {"google_vertexai"}:
+        if provider not in {"google_vertexai", "bedrock"}:
             llm_kwargs["api_key"] = api_key
 
         # For Vertex AI, add project/location if present
@@ -182,6 +195,44 @@ class ConfigurableAgent:
                 llm_kwargs["project"] = llm_config.project
             if getattr(llm_config, "location", None):
                 llm_kwargs["location"] = llm_config.location
+
+        # For Azure OpenAI, add specific configuration
+        elif provider == "azure_openai":
+            if not llm_config.azure_endpoint:
+                raise ValueError("Azure OpenAI requires azure_endpoint to be specified")
+            if not llm_config.azure_api_version:
+                raise ValueError("Azure OpenAI requires azure_api_version to be specified")
+
+            llm_kwargs["azure_endpoint"] = llm_config.azure_endpoint
+            llm_kwargs["api_version"] = llm_config.azure_api_version
+            # For Azure OpenAI, model name is the deployment name
+            if llm_config.azure_deployment_name:
+                model_name = f"{provider}:{llm_config.azure_deployment_name}"
+
+        # For AWS Bedrock, add AWS credentials and region
+        elif provider == "bedrock":
+            if not llm_config.aws_region:
+                raise ValueError("AWS Bedrock requires aws_region to be specified")
+
+            # Get AWS credentials from environment
+            aws_access_key_id = None
+            aws_secret_access_key = None
+
+            if llm_config.aws_access_key_id_env:
+                aws_access_key_id = os.getenv(llm_config.aws_access_key_id_env)
+                if not aws_access_key_id:
+                    logger.warning(f"AWS access key not found in {llm_config.aws_access_key_id_env}")
+
+            if llm_config.aws_secret_access_key_env:
+                aws_secret_access_key = os.getenv(llm_config.aws_secret_access_key_env)
+                if not aws_secret_access_key:
+                    logger.warning(f"AWS secret access key not found in {llm_config.aws_secret_access_key_env}")
+
+            llm_kwargs["region_name"] = llm_config.aws_region
+            if aws_access_key_id:
+                llm_kwargs["aws_access_key_id"] = aws_access_key_id
+            if aws_secret_access_key:
+                llm_kwargs["aws_secret_access_key"] = aws_secret_access_key
         
         # Add base_url if specified
         if llm_config.base_url:
