@@ -56,7 +56,18 @@ class APIConfig(BaseSettings):
     google_api_key: Optional[str] = Field(default=None, env="GOOGLE_API_KEY")
     groq_api_key: Optional[str] = Field(default=None, env="GROQ_API_KEY")
     langsmith_api_key: Optional[str] = Field(default=None, env="LANGSMITH_API_KEY")
-    
+
+    # Azure OpenAI Configuration
+    azure_openai_api_key: Optional[str] = Field(default=None, env="AZURE_OPENAI_API_KEY", description="Azure OpenAI API key")
+    azure_openai_endpoint: Optional[str] = Field(default=None, env="AZURE_OPENAI_ENDPOINT", description="Azure OpenAI endpoint URL")
+    azure_openai_api_version: Optional[str] = Field(default=None, env="AZURE_OPENAI_API_VERSION", description="Azure OpenAI API version")
+
+    # AWS Bedrock Configuration
+    aws_access_key_id: Optional[str] = Field(default=None, env="AWS_ACCESS_KEY_ID", description="AWS access key ID")
+    aws_secret_access_key: Optional[str] = Field(default=None, env="AWS_SECRET_ACCESS_KEY", description="AWS secret access key")
+    aws_default_region: Optional[str] = Field(default=None, env="AWS_DEFAULT_REGION", description="AWS default region")
+    aws_bedrock_bearer_token: Optional[str] = Field(default=None, env="AWS_BEDROCK_BEARER_TOKEN", description="AWS Bedrock bearer token")
+
     # Search API Keys
     serper_api_key: Optional[str] = Field(default=None, env="SERPER_API_KEY", description="Serper API key for web search")
     
