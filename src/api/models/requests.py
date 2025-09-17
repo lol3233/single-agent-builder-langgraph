@@ -12,6 +12,8 @@ class LLMProvider(str, Enum):
     ANTHROPIC = "anthropic"
     GOOGLE = "google"
     GROQ = "groq"
+    AZURE_OPENAI = "azure_openai"
+    BEDROCK = "bedrock"
 
 
 class MemoryType(str, Enum):
@@ -39,6 +41,14 @@ class LLMConfig(BaseModel):
     # Optional Google Vertex AI routing hints
     project: Optional[str] = None
     location: Optional[str] = None
+    # Azure OpenAI specific fields
+    azure_endpoint: Optional[str] = None
+    azure_api_version: Optional[str] = None
+    azure_deployment_name: Optional[str] = None
+    # AWS Bedrock specific fields
+    aws_region: Optional[str] = None
+    aws_access_key_id_env: Optional[str] = None
+    aws_secret_access_key_env: Optional[str] = None
 
 
 class PromptConfig(BaseModel):

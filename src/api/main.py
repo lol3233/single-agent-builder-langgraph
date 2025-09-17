@@ -21,6 +21,7 @@ from .utils.config import config
 from .utils.exceptions import ConfigurableAgentException
 from .middleware import LoggingMiddleware, ErrorHandlingMiddleware
 from .routes import health_router, agents_router
+from .routes.discovery import router as discovery_router
 # TODO: Import other routers when implemented
 # from .routes import evaluation_router, templates_router, analytics_router, files_router
 
@@ -164,6 +165,7 @@ def create_app() -> FastAPI:
     # Include routers
     app.include_router(health_router, prefix="/api")
     app.include_router(agents_router, prefix="/api")
+    app.include_router(discovery_router)
     # TODO: Include other routers when implemented
     # app.include_router(evaluation_router, prefix="/api")
     # app.include_router(templates_router, prefix="/api")
@@ -228,7 +230,11 @@ def create_app() -> FastAPI:
                 "description": "Root API endpoints and information"
             },
             {
-                "name": "health", 
+                "name": "Discovery",
+                "description": "Discovery endpoints for available providers, tools, models, and configuration options"
+            },
+            {
+                "name": "health",
                 "description": "Health check and system status endpoints"
             },
             {

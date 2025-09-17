@@ -13,7 +13,7 @@ try:
     from dotenv import load_dotenv
     load_dotenv()
 except ImportError:
-    print("⚠️  dotenv not available, using system environment variables only")
+    print("WARNING: dotenv not available, using system environment variables only")
 
 # Add src to Python path
 sys.path.insert(0, str(Path(__file__).parent / "src"))
@@ -23,14 +23,14 @@ try:
     from src.api.main import app
     from src.api.utils.config import config
 except ImportError as e:
-    print(f"❌ Import error: {e}")
-    print("💡 Please install dependencies: pip install -r requirements.txt")
+    print(f"ERROR: Import error: {e}")
+    print("TIP: Please install dependencies: pip install -r requirements.txt")
     sys.exit(1)
 
 
 def check_environment():
     """Check if environment is properly configured."""
-    print("🔍 Checking environment configuration...")
+    print("Checking environment configuration...")
     
     # Check API keys
     api_keys = {
@@ -46,21 +46,21 @@ def check_environment():
     missing_keys = [key for key, value in api_keys.items() if not value]
     
     if available_keys:
-        print(f"✅ Available API keys: {', '.join(available_keys)}")
+        print(f"FOUND: Available API keys: {', '.join(available_keys)}")
     
     if missing_keys:
-        print(f"⚠️  Missing API keys: {', '.join(missing_keys)}")
-        print("💡 Set them in your .env file or as environment variables")
+        print(f"WARNING: Missing API keys: {', '.join(missing_keys)}")
+        print("TIP: Set them in your .env file or as environment variables")
     
     # Check .env file
     env_file = Path(".env")
     if env_file.exists():
-        print("✅ Found .env file")
+        print("FOUND: .env file")
     else:
-        print("⚠️  No .env file found")
-        print("💡 Copy env.example to .env and configure your API keys")
+        print("WARNING: No .env file found")
+        print("TIP: Copy env.example to .env and configure your API keys")
     
-    print(f"🔧 API Configuration:")
+    print(f"API Configuration:")
     print(f"   Host: {config.host}")
     print(f"   Port: {config.port}")
     print(f"   Debug: {config.debug}")
@@ -85,12 +85,12 @@ def run_server(host: str = None, port: int = None, reload: bool = True, log_leve
     environment = os.getenv("ENVIRONMENT", "development")
     workers = int(os.getenv("MAX_WORKERS", 1))
     
-    print(f"🚀 Starting Configurable Agents API...")
-    print(f"   📍 URL: http://{host}:{port}")
-    print(f"   📚 Docs: http://{host}:{port}/docs")
-    print(f"   🔄 Reload: {reload}")
-    print(f"   🌍 Environment: {environment}")
-    print(f"   👥 Workers: {workers}")
+    print(f"Starting Configurable Agents API...")
+    print(f"   URL: http://{host}:{port}")
+    print(f"   Docs: http://{host}:{port}/docs")
+    print(f"   Reload: {reload}")
+    print(f"   Environment: {environment}")
+    print(f"   Workers: {workers}")
     print()
     
     try:
@@ -105,9 +105,9 @@ def run_server(host: str = None, port: int = None, reload: bool = True, log_leve
             workers=workers if not reload else 1
         )
     except KeyboardInterrupt:
-        print("\n👋 Shutting down API server...")
+        print("\nShutting down API server...")
     except Exception as e:
-        print(f"❌ Server error: {e}")
+        print(f"ERROR: Server error: {e}")
         sys.exit(1)
 
 

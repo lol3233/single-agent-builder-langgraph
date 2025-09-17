@@ -53,12 +53,14 @@ def validate_agent_prerequisites(config_dict: Dict[str, Any]) -> Dict[str, Any]:
     # Map provider to expected environment variable
     api_key_mapping = {
         "openai": "OPENAI_API_KEY",
-        "anthropic": "ANTHROPIC_API_KEY", 
+        "anthropic": "ANTHROPIC_API_KEY",
         "gemini": "GOOGLE_API_KEY",
         "google": "GOOGLE_API_KEY",
         "google_genai": "GOOGLE_API_KEY",
         "google_vertexai": "GOOGLE_API_KEY",
-        "groq": "GROQ_API_KEY"
+        "groq": "GROQ_API_KEY",
+        "azure_openai": "AZURE_OPENAI_API_KEY",
+        "bedrock": "AWS_BEDROCK_BEARER_TOKEN"
     }
     
     required_api_key = api_key_mapping.get(provider)
@@ -69,6 +71,22 @@ def validate_agent_prerequisites(config_dict: Dict[str, Any]) -> Dict[str, Any]:
                 "Missing GOOGLE_API_KEY environment variable for Google GenAI usage. "
                 "Provide project/location to use Vertex AI without an API key."
             )
+    # For Azure OpenAI: check required configuration fields
+    elif provider == "azure_openai":
+        if not os.getenv("AZURE_OPENAI_API_KEY"):
+            validation_errors["api_key"] = "Missing AZURE_OPENAI_API_KEY environment variable for Azure OpenAI usage"
+        if not llm_config.get("azure_endpoint"):
+            validation_errors["azure_endpoint"] = "Azure OpenAI requires azure_endpoint to be specified"
+        if not llm_config.get("azure_api_version"):
+            validation_errors["azure_api_version"] = "Azure OpenAI requires azure_api_version to be specified"
+    # For AWS Bedrock: check required configuration
+    elif provider == "bedrock":
+        if not os.getenv("AWS_BEDROCK_BEARER_TOKEN"):
+            # Check for alternative AWS credentials
+            if not (os.getenv("AWS_ACCESS_KEY_ID") and os.getenv("AWS_SECRET_ACCESS_KEY")):
+                validation_errors["api_key"] = "AWS Bedrock requires either AWS_BEDROCK_BEARER_TOKEN or AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY environment variables"
+        if not llm_config.get("aws_region") and not os.getenv("AWS_DEFAULT_REGION"):
+            validation_errors["aws_region"] = "AWS Bedrock requires aws_region to be specified or AWS_DEFAULT_REGION environment variable"
     elif required_api_key and not os.getenv(required_api_key):
         validation_errors["api_key"] = f"Missing {required_api_key} environment variable for provider '{provider}'"
     
@@ -264,10 +282,18 @@ async def create_agent(request: AgentCreateRequest):
                 "model": request.llm.model,
                 "temperature": request.llm.temperature,
                 "max_tokens": request.llm.max_tokens,
-                "api_key_env": f"{request.llm.provider.value.upper()}_API_KEY",
+                "api_key_env": "AWS_BEDROCK_BEARER_TOKEN" if request.llm.provider.value == "bedrock" else f"{request.llm.provider.value.upper()}_API_KEY",
                 # Optional routing hints for Google Vertex AI
                 "project": getattr(request.llm, "project", None),
                 "location": getattr(request.llm, "location", None),
+                # Azure OpenAI specific fields
+                "azure_endpoint": getattr(request.llm, "azure_endpoint", None),
+                "azure_api_version": getattr(request.llm, "azure_api_version", None),
+                "azure_deployment_name": getattr(request.llm, "azure_deployment_name", None),
+                # AWS Bedrock specific fields
+                "aws_region": getattr(request.llm, "aws_region", None),
+                "aws_access_key_id_env": getattr(request.llm, "aws_access_key_id_env", None),
+                "aws_secret_access_key_env": getattr(request.llm, "aws_secret_access_key_env", None),
             },
             "prompts": {
                 "system_prompt": {

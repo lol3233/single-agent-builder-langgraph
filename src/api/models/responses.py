@@ -296,3 +296,11 @@ class StreamingResponse(BaseResponse):
     chunks: List[StreamingChunk] = Field(default_factory=list)
     total_chunks: Optional[int] = None
     is_complete: bool = False
+
+
+# Discovery Response Models
+
+class DiscoveryResponse(BaseResponse):
+    """Discovery data response."""
+    status: StatusEnum = StatusEnum.SUCCESS
+    data: Dict[str, Any]

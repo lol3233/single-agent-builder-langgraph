@@ -214,25 +214,39 @@ class ConfigurableAgent:
             if not llm_config.aws_region:
                 raise ValueError("AWS Bedrock requires aws_region to be specified")
 
-            # Get AWS credentials from environment
-            aws_access_key_id = None
-            aws_secret_access_key = None
+            # Check for bearer token first (preferred method)
+            bearer_token = None
+            if llm_config.api_key_env:
+                bearer_token = os.getenv(llm_config.api_key_env)
 
-            if llm_config.aws_access_key_id_env:
-                aws_access_key_id = os.getenv(llm_config.aws_access_key_id_env)
-                if not aws_access_key_id:
-                    logger.warning(f"AWS access key not found in {llm_config.aws_access_key_id_env}")
+            if bearer_token:
+                # Use bearer token as AWS_SESSION_TOKEN with dummy credentials
+                logger.info("Setting up AWS Bedrock with bearer token as session token")
+                os.environ['AWS_ACCESS_KEY_ID'] = 'dummy-access-key'
+                os.environ['AWS_SECRET_ACCESS_KEY'] = 'dummy-secret-key'
+                os.environ['AWS_SESSION_TOKEN'] = bearer_token
+                os.environ['AWS_DEFAULT_REGION'] = llm_config.aws_region
+            else:
+                # Fallback to traditional AWS credentials
+                aws_access_key_id = None
+                aws_secret_access_key = None
 
-            if llm_config.aws_secret_access_key_env:
-                aws_secret_access_key = os.getenv(llm_config.aws_secret_access_key_env)
-                if not aws_secret_access_key:
-                    logger.warning(f"AWS secret access key not found in {llm_config.aws_secret_access_key_env}")
+                if llm_config.aws_access_key_id_env:
+                    aws_access_key_id = os.getenv(llm_config.aws_access_key_id_env)
+                    if not aws_access_key_id:
+                        logger.warning(f"AWS access key not found in {llm_config.aws_access_key_id_env}")
+
+                if llm_config.aws_secret_access_key_env:
+                    aws_secret_access_key = os.getenv(llm_config.aws_secret_access_key_env)
+                    if not aws_secret_access_key:
+                        logger.warning(f"AWS secret access key not found in {llm_config.aws_secret_access_key_env}")
+
+                if aws_access_key_id:
+                    llm_kwargs["aws_access_key_id"] = aws_access_key_id
+                if aws_secret_access_key:
+                    llm_kwargs["aws_secret_access_key"] = aws_secret_access_key
 
             llm_kwargs["region_name"] = llm_config.aws_region
-            if aws_access_key_id:
-                llm_kwargs["aws_access_key_id"] = aws_access_key_id
-            if aws_secret_access_key:
-                llm_kwargs["aws_secret_access_key"] = aws_secret_access_key
         
         # Add base_url if specified
         if llm_config.base_url:
