@@ -1,0 +1,15 @@
+corpus_name: projects/emerging-tech-genai-801758/locations/us-central1/ragCorpora/7687926038898147328
+google_json: |
+  {
+      "type": "service_account",
+      "project_id": "emerging-tech-genai-801758",
+      "private_key_id": "131c59ff1eb73698c12c8eab7ff55cf5f90259da",
+      "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCj1UVWItLELlig\noRluzBtEea2S4hgFGjwQAoVN49XweH9lg5oHMkcutFrI3o6mCyehytl8k0it9vnZ\nzDdDyMQvKDIOTIz4CZ0l+htRF8rvQzc6hz1rs5a7EILXiN/iDW7Q99Hbp/eg9O6S\nvDbNOeQ6OT9tzsyAs9XZaXSTSQmADOe/UeQOKqgpjpzHAYFWJIGD9UV5PCsgVIgn\n/L8qnP2z+xH0W/wac5vIEqTTkTur7izFR97bdwnNuCKxJtByQElbEcSFk30r6moY\niRJOGWsa4dLtIl7tl9pkL2JWaICUl+e9zVUF6dw1vQSVsx4cLquTLaO8kPBbTZs/\ncBMReCr3AgMBAAECggEABYLn1uKhAycpUBiwnwDlbJjzSoep6zIGEeZ5JDT6k3Za\nQsikkS1oe50RmMRJOYi9MpInstXO53CcLcQoRR18jAw8HYMHEv5ad6vsPf7Lkt+d\n/K1kAZAvDT1G9DKPOtmHgCbLZn+bXaIftyFMbqb4ky+DKhHU4KzWutOeBP5mABVh\nQyjWN5guaPfwTkLOodiJ1reHQZyODV215xFCOHAL8LDmvEfc0pr/y3DSw9mfnWVZ\nETxaQ8E6r1zNeaC/bzE3yDi6PN6mfeMc2dhzxh5zMwI0Tg7OhyoC6ngDnprCcBR1\nbiY7sfgOI4vQyPEVOEPvOvGDSdvpIJHgTRz1ZRA1wQKBgQDWnkYrZEALhLmTGHgI\nrU/XNiGtkvoxkz9D/lZYFHmlt911XvPBix+d7LRK4ArC0oP8O5Ece+iYIZFFroBO\nnXe4vHFTa9tp/GO0Yehxh2AsIt3Go9v2AJzReNf4xGWFK3T8h3YL09D9stiJD4xj\nLcP07TZ4NScoL5/81H0EVkByUQKBgQDDbDNtreVFHNtkdlyfrS9F/NmicystbQ/u\nr/qhuOdOTNXq8RIE2/x4WSsA7V1Z683rV3a4c74ARfNdYtjbK8uz/ADX31M0VTG0\nIZ0cfbLSk/3vTcpn7DilKE+pNU5WWWUpnN94jE+CXET57TOPz7SLlTxZWiSdxU0Q\nGQ56y5juxwKBgQDOEV5yn2lXJfNBJ4dpXW+BxnoDvVH5c9aVJIonPFGpKqe64JbP\nyRNsgTCDjCcI9TTBZThpzxd/qwtfirOryEqB2H4/iRo945agRjn3d/KBrmCfMAot\nZF0uTAei1oBbo2RKbI6NwK20Spraz1EOkYzLiVB5jx+v2DqXejcniOGMYQKBgATX\nsY6OOJg11tnudO0gBYPeeCYmZHODuFlZ0wQe6Nxv2v0vbBriuKbizsX/G8kWpsum\nJzL660JmeVlfEbCcrTeQjxTKW+14Dvs/ufzywHOnZyt+6f0ZRW4SSacPwxkwrekS\nEheSooXAc5Ud46E0rGypDg3Ixg+CzB4SAOHaGbgRAoGAJXpDAFWHhlCrihUeln0b\nhBlGE01ATHIraMOSqAYEYyb/zHUCdBwcIOhLTmx38nLL0GhF3knEeG0Py3psFkm1\nYJN4bCcpBItD06UvYDU9YcudlEudagRiBxXRLlRb4c/jZoNQmj+rdvk/vk+ZiZrY\nAeXUs+PNP5xkf4Rtg1oXOr8=\n-----END PRIVATE KEY-----\n",
+      "client_email": "llm-ai@emerging-tech-genai-801758.iam.gserviceaccount.com",
+      "client_id": "106868666253088497532",
+      "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+      "token_uri": "https://oauth2.googleapis.com/token",
+      "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+      "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/llm-ai%40emerging-tech-genai-801758.iam.gserviceaccount.com",
+      "universe_domain": "googleapis.com"
+    }

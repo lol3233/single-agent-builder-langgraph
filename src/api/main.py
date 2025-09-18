@@ -22,6 +22,7 @@ from .utils.exceptions import ConfigurableAgentException
 from .middleware import LoggingMiddleware, ErrorHandlingMiddleware
 from .routes import health_router, agents_router
 from .routes.discovery import router as discovery_router
+from .routes.rag import router as rag_router
 # TODO: Import other routers when implemented
 # from .routes import evaluation_router, templates_router, analytics_router, files_router
 
@@ -166,6 +167,7 @@ def create_app() -> FastAPI:
     app.include_router(health_router, prefix="/api")
     app.include_router(agents_router, prefix="/api")
     app.include_router(discovery_router)
+    app.include_router(rag_router)
     # TODO: Include other routers when implemented
     # app.include_router(evaluation_router, prefix="/api")
     # app.include_router(templates_router, prefix="/api")

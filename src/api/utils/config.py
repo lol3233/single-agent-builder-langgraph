@@ -70,6 +70,10 @@ class APIConfig(BaseSettings):
 
     # Search API Keys
     serper_api_key: Optional[str] = Field(default=None, env="SERPER_API_KEY", description="Serper API key for web search")
+
+    # Google Cloud / Vertex AI Configuration
+    google_cloud_project: Optional[str] = Field(default=None, env="GOOGLE_CLOUD_PROJECT", description="Google Cloud project ID")
+    vertex_ai_location: Optional[str] = Field(default=None, env="VERTEX_AI_LOCATION", description="Vertex AI location/region")
     
     class Config:
         env_file = ".env"

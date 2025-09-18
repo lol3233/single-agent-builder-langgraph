@@ -164,6 +164,21 @@ async def get_tools():
                 "parameters": {
                     "code": "string - Python code to execute"
                 }
+            },
+            "rag_retrieval": {
+                "name": "RAG Retrieval",
+                "description": "Retrieve relevant passages from Vertex AI RAG corpus to answer questions from knowledge base",
+                "required_env": ["GOOGLE_CLOUD_PROJECT"],
+                "optional_env": ["GOOGLE_JSON", "VERTEX_AI_LOCATION"],
+                "example_usage": "rag_retrieval",
+                "parameters": {
+                    "query": "string - search query to find relevant documents"
+                },
+                "setup_required": {
+                    "config_file": "src/api/config/rag_tool.yaml",
+                    "corpus_setup": "Use /api/rag/initialize and /api/rag/corpora endpoints",
+                    "credentials": "Google Cloud service account JSON in config file or GOOGLE_JSON env"
+                }
             }
         },
         "custom_tools": {

@@ -405,14 +405,28 @@ class ToolRegistry:
             except Exception as e:
                 return f"Execution error: {str(e)}"
         
+        # Import and register RAG tool
+        try:
+            from .rag_tool import rag_retrieval
+            rag_tool_available = True
+        except ImportError:
+            rag_tool_available = False
+            print("Warning: RAG tool not available. Install vertex AI dependencies to enable RAG functionality.")
+
         # Register built-in tools
-        self._built_in_tools = {
+        tools_dict = {
             "web_search": web_search,
             "calculator": calculator,
             "file_reader": file_reader,
             "file_writer": file_writer,
             "code_executor": code_executor
         }
+
+        # Add RAG tool if available
+        if rag_tool_available:
+            tools_dict["rag_retrieval"] = rag_retrieval
+
+        self._built_in_tools = tools_dict
     
     def get_built_in_tools(self) -> List[str]:
         """Get list of available built-in tools."""
